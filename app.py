@@ -434,16 +434,113 @@ class CapstoneApp(tk.Tk):
     def create_styles(self) -> None:
         style = ttk.Style(self)
         style.theme_use("clam")
-        style.configure("TFrame", background="#f3f5f7")
+        style.configure("TFrame", background="#e6e6e6")
         style.configure("Panel.TFrame", background="#ffffff")
-        style.configure("TLabel", background="#f3f5f7", foreground="#1c2430")
-        style.configure("Panel.TLabel", background="#ffffff", foreground="#1c2430")
-        style.configure("Title.TLabel", font=("Segoe UI", 20, "bold"))
-        style.configure("Hint.TLabel", foreground="#627085")
-        style.configure("Primary.TButton", font=("Segoe UI", 10, "bold"))
-        style.configure("Treeview", rowheight=30, font=("Segoe UI", 9))
-        style.configure("Treeview.Heading", font=("Segoe UI", 9, "bold"))
+        style.configure("TLabel", background="#ffffff", foreground="#23345e")
+        style.configure("Panel.TLabel", background="#ffffff", foreground="#23345e", font=("Segoe UI", 10, "bold"))
+        style.configure("Title.TLabel", font=("Segoe UI", 20, "bold"), background="#e6e6e6")
+        style.configure("Hint.TLabel", foreground="#23345e", background="#e6e6e6")
+        style.configure(
+            "Primary.TButton",
+            font=("Segoe UI", 10, "bold"),
+            foreground="#ffffff",      # Color del texto
+            background="#2a317e",    # Color del botón
+            padding=4,
+            height=1,
+            relief="flat",
+            bd=0
+        )
+
+        style.configure(
+            "Treeview",
+            background="#ffffff",
+            foreground="#2a317e",
+            fieldbackground="#ffffff",
+            rowheight=32,
+            font=("Segoe UI", 10),
+            borderwidth=0
+        )
+
+        style.map(
+            "Treeview",
+            background=[("selected", "#4b57b8")],
+            foreground=[("selected", "white")]
+        )
+
+        style.configure(
+            "Treeview.Heading",
+            background="#2a317e",
+            foreground="white",
+            font=("Segoe UI", 10, "bold"),
+            borderwidth=0,
+            relief="flat"
+        )
+
+        style.map(
+            "Treeview.Heading",
+            background=[("active", "#3946a5")]
+        )
+        
         style.map("Primary.TButton", background=[("active", "#315fce")])
+        style.configure(
+            "Primary.TRadiobutton",
+            background="#ffffff",
+            foreground="#2a317e",
+            font=("Segoe UI", 10),
+        )
+        style.configure(
+            "Modern.TSpinbox",
+            fieldbackground="white",
+            foreground="#2a317e",
+            background="#f0ebff",
+            borderwidth=0,
+            relief="flat",
+            arrowsize=16,
+            padding=5,
+            font=("Segoe UI", 10)
+        )
+        style.configure(
+            "Modern.TEntry",
+            fieldbackground="white",
+            foreground="#2a317e",
+            borderwidth=0,
+            relief="flat",
+            padding=5,
+            insertcolor="#2a317e",   # Color del cursor
+            font=("Segoe UI", 10)
+        )
+
+        style.configure(
+            "Horizontal.TScale",
+            background="#f0ebff",
+            troughcolor="#2a317e",
+        )
+
+        style.configure(
+            "TNotebook",
+            background="#E6E6E6",
+            borderwidth=0,
+            font=("Segoe UI", 10, "bold")
+        )
+
+        style.configure(
+            "TNotebook.Tab",
+            background="#FFFFFF",
+            foreground="#2A317E",
+            font=("Segoe UI", 10, "bold")
+        )
+
+        style.map(
+            "TNotebook.Tab",
+            background=[
+                ("selected", "#2A317E"),
+                ("active", "#FFFFFF")
+            ],
+            foreground=[
+                ("selected", "white"),
+                ("active", "#2A317E")
+            ]
+        )
 
     def build_layout(self) -> None:
         header = ttk.Frame(self, padding=(18, 16, 18, 8))
@@ -462,11 +559,9 @@ class CapstoneApp(tk.Tk):
         controls.pack(side=LEFT, fill="y", padx=(0, 12))
 
         ttk.Label(controls, text="Archivo Excel", style="Panel.TLabel").pack(anchor="w")
-        path_entry = ttk.Entry(controls, textvariable=self.excel_path, width=36)
-        path_entry.pack(fill=X, pady=(6, 8))
-        ttk.Button(controls, text="Buscar archivo", command=self.pick_file).pack(fill=X)
-
-        ttk.Separator(controls).pack(fill=X, pady=16)
+        path_entry = ttk.Entry(controls, textvariable=self.excel_path, width=36, style="Modern.TEntry", font=("Segoe UI", 10))
+        path_entry.pack(fill=X, pady=(6, 12))
+        ttk.Button(controls, text="Buscar archivo", command=self.pick_file, style="Primary.TButton",).pack(fill=X, pady=(0, 14))
 
         ttk.Label(controls, text="Umbral integrador", style="Panel.TLabel").pack(anchor="w")
         ttk.Scale(
@@ -476,7 +571,8 @@ class CapstoneApp(tk.Tk):
             variable=self.threshold,
             orient="horizontal",
             command=lambda _: self.update_threshold_label(),
-        ).pack(fill=X, pady=(8, 2))
+            style="Horizontal.TScale",
+        ).pack(fill=X, pady=(8, 8))
         self.threshold_label = ttk.Label(controls, text="50%", style="Panel.TLabel")
         self.threshold_label.pack(anchor="w")
 
@@ -486,32 +582,34 @@ class CapstoneApp(tk.Tk):
             text="Los 4 perfiles superan el umbral",
             variable=self.integrator_mode,
             value="all",
+            style="Primary.TRadiobutton"
         ).pack(anchor="w")
         ttk.Radiobutton(
             controls,
             text="El promedio total supera el umbral",
             variable=self.integrator_mode,
             value="average",
+            style="Primary.TRadiobutton"
         ).pack(anchor="w")
 
-        ttk.Label(controls, text="Semilla de grupos", style="Panel.TLabel").pack(anchor="w", pady=(14, 4))
-        ttk.Spinbox(controls, from_=1, to=9999, textvariable=self.seed, width=10).pack(anchor="w")
+        ttk.Label(controls, text="Semilla de grupos", style="Panel.TLabel").pack(fill="x", pady=(14, 8))
+        ttk.Spinbox(controls, from_=1, to=9999, textvariable=self.seed, width=10, style="Modern.TSpinbox").pack(fill="x")
 
         ttk.Button(
             controls,
             text="Analizar y agrupar",
             style="Primary.TButton",
             command=self.run_analysis,
-        ).pack(fill=X, pady=(18, 6))
-        ttk.Button(controls, text="Exportar perfiles CSV", command=self.export_people).pack(fill=X, pady=(4, 0))
-        ttk.Button(controls, text="Exportar grupos CSV", command=self.export_groups).pack(fill=X, pady=(4, 0))
+        ).pack(fill=X, pady=(18, 8))
+        ttk.Button(controls, text="Exportar perfiles CSV", command=self.export_people, style="Primary.TButton",).pack(fill=X, pady=(4, 8))
+        ttk.Button(controls, text="Exportar grupos CSV", command=self.export_groups, style="Primary.TButton",).pack(fill=X, pady=(4, 8))
 
         ttk.Label(
             controls,
             textvariable=self.status,
             style="Panel.TLabel",
             wraplength=260,
-        ).pack(anchor="w", pady=(18, 0))
+        ).pack(anchor="w", pady=(18, 8))
 
         content = ttk.Frame(body)
         content.pack(side=RIGHT, fill=BOTH, expand=True)
